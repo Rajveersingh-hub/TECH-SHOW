@@ -3,6 +3,7 @@ const ApiError = require("../utils/ApiError");
 const ApiResponse = require("../utils/ApiResponse");
 
 const Achievement = require("../models/achievement.model");
+const Evidence = require("../models/evidence.model");
 
 const createAchievement = asyncHandler(async (req, res) => {
     const userId = req.user.id;
@@ -12,12 +13,21 @@ const createAchievement = asyncHandler(async (req, res) => {
         description,
         issuer,
         date,
-        url
+        url,
+        evidenceId
     } = req.body;
 
-    if (!title || !description || !issuer || !date || !url) {
+    if (!title || !description || !issuer || !date || !url || !evidenceId) {
         throw new ApiError(400, "All fields are required");
     }
+    const evidence = await Evidence.findOne({
+    _id: evidenceId,
+    userId
+});
+
+if (!evidence) {
+    throw new ApiError(404, "Evidence not found");
+}
 
     const achievement = await Achievement.create({
         userId,
@@ -25,7 +35,8 @@ const createAchievement = asyncHandler(async (req, res) => {
         description,
         issuer,
         date,
-        url
+        url,
+        evidenceId
     });
 
     return res.status(201).json(
@@ -41,7 +52,10 @@ const getAchievements = asyncHandler(async (req, res) => {
 
     const achievements = await Achievement.find({
         userId
-    });
+    }).populate(
+    "evidenceId",
+    "type title description url date"
+);;
 
     return res.status(200).json(
         new ApiResponse(
@@ -60,7 +74,8 @@ const updateAchievement = asyncHandler(async (req, res) => {
         description,
         issuer,
         date,
-        url
+        url,
+        evidenceId
     } = req.body;
 
     const achievement = await Achievement.findOne({
@@ -70,6 +85,19 @@ const updateAchievement = asyncHandler(async (req, res) => {
 
     if (!achievement) {
         throw new ApiError(404, "Achievement not found");
+    }
+
+    if (evidenceId !== undefined) {
+        const evidence = await Evidence.findOne({
+            _id: evidenceId,
+            userId
+        });
+
+        if (!evidence) {
+            throw new ApiError(404, "Evidence not found");
+        }
+
+        achievement.evidenceId = evidenceId;
     }
 
     if (title !== undefined) achievement.title = title;

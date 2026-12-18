@@ -2,6 +2,7 @@ const express = require("express");
 const errorMiddleware = require("./middleware/error.middleware");
 const mongoose = require("mongoose");
 const path = require("path");
+const ApiError = require("./utils/ApiError");
 const userRoutes = require("./routes/user.routes");
 const profileRoutes = require("./routes/profile.routes");
 const linkRoutes = require("./routes/link.routes");
@@ -20,13 +21,18 @@ app.use("/api/v1/profile", profileRoutes);
 app.use("/api/v1/links", linkRoutes);
 app.use("/api/v1/skills", skillRoutes);
 app.use("/api/v1/user-skills", userSkillRoutes);
-app.use(errorMiddleware);
-const PORT = process.env.PORT || 5000;
-
 app.use("/api/v1/evidence", evidenceRoutes);
 app.use("/api/v1/evidence-skills", evidenceSkillRoutes);
 app.use("/api/v1/achievements", achievementRoutes);
 app.use("/api/v1/education", educationRoutes);
+
+app.use((req, res, next) => {
+    next(new ApiError(404, "Route not found"));
+});
+app.use(errorMiddleware);
+
+const PORT = process.env.PORT || 5000;
+
 mongoose.connect(process.env.MONGO_URI)
     .then(() => {
         console.log("MongoDB connected");

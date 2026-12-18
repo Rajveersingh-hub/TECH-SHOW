@@ -30,7 +30,12 @@ const achievementSchema = new mongoose.Schema({
     url: {
         type: String,
         required: true
-    }
+    },
+    evidenceId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "Evidence",
+    required: true
+},
 });
 
 module.exports = mongoose.model("Achievement", achievementSchema);
