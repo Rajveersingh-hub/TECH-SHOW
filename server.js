@@ -12,6 +12,7 @@ const evidenceRoutes = require("./routes/evidence.routes");
 const evidenceSkillRoutes = require("./routes/evidenceSkill.routes");
 const achievementRoutes = require("./routes/achievement.routes");
 const educationRoutes = require("./routes/education.routes");
+const profileFullRoutes = require("./routes/profileFull.routes");
 require("dotenv").config({ path: path.join(__dirname, ".env") });
 
 const app = express();
@@ -25,6 +26,7 @@ app.use("/api/v1/evidence", evidenceRoutes);
 app.use("/api/v1/evidence-skills", evidenceSkillRoutes);
 app.use("/api/v1/achievements", achievementRoutes);
 app.use("/api/v1/education", educationRoutes);
+app.use("/api/v1/profile", profileFullRoutes);
 
 app.use((req, res, next) => {
     next(new ApiError(404, "Route not found"));
