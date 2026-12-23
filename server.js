@@ -1,5 +1,6 @@
 const express = require("express");
 const errorMiddleware = require("./middleware/error.middleware");
+const cors = require("cors");
 const mongoose = require("mongoose");
 const path = require("path");
 const ApiError = require("./utils/ApiError");
@@ -16,6 +17,9 @@ const profileFullRoutes = require("./routes/profileFull.routes");
 require("dotenv").config({ path: path.join(__dirname, ".env") });
 
 const app = express();
+app.use(cors({
+    origin: "http://localhost:5173"
+}));
 app.use(express.json());
 app.use("/api/v1/users", userRoutes);
 app.use("/api/v1/profile", profileRoutes);
